@@ -292,6 +292,39 @@ h2 {
   }
 }
 
+.tech-skills {
+  margin-top: $space-lg;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-md $space-xl;
+
+  h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: $neon-cyan;
+    margin-bottom: $space-sm;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs $space-sm;
+  }
+
+  li {
+    border: 1px solid rgba($neon-cyan, 0.35);
+    background: rgba($neon-cyan, 0.06);
+    color: $text-secondary;
+    padding: 2px 8px;
+    font-size: 0.85rem;
+  }
+}
+
 .meta-row {
   display: flex;
   justify-content: space-between;
@@ -609,6 +642,31 @@ h2 {
     border: 0.45mm solid #003d82;
   }
 
+  .tech-skills {
+    margin-top: 3mm;
+    gap: 2mm 5mm;
+
+    h3 {
+      color: #003d82 !important;
+      font-size: 3.1mm;
+      letter-spacing: 0.3mm;
+      margin-bottom: 1.2mm;
+    }
+
+    ul {
+      gap: 1.2mm 1.5mm;
+    }
+
+    li {
+      color: #2d3748 !important;
+      border: 1px solid #d2e2f2;
+      background: #f3f8ff;
+      border-radius: 1mm;
+      padding: 0.5mm 2mm;
+      font-size: 3mm;
+    }
+  }
+
   .date-lines {
     color: #ff6b35 !important;
     font-size: 3.1mm;
@@ -654,5 +712,176 @@ h2 {
     border-radius: 50%;
     background: #00d4aa;
     flex: 0 0 auto;
+  }
+}
+
+.footer-info.single {
+  grid-template-columns: 1fr;
+}
+
+// Compact print layout: keeps the exported PDF within 2 pages without touching the on-screen design.
+// Spacing was loosened slightly after a first, denser pass — re-check page count when changing these.
+@media print {
+  // Name already heads the page; the "Curriculum Vitae" title only costs space.
+  .heading {
+    display: none !important;
+  }
+
+  .profile,
+  .about,
+  .experience,
+  .education,
+  .skills,
+  .footer-info {
+    margin-bottom: 5mm;
+  }
+
+  h2 {
+    font-size: 3.8mm;
+    margin-bottom: 2.8mm;
+    padding-bottom: 1.3mm;
+  }
+
+  .identity h1 {
+    font-size: 7.5mm;
+  }
+
+  .quote {
+    font-size: 3.4mm;
+  }
+
+  .contact-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5mm;
+    margin-top: 3.5mm;
+
+    a,
+    span {
+      padding: 1.8mm 2.2mm;
+      font-size: 2.9mm;
+    }
+
+    a[data-print-label]::after {
+      font-size: 2.9mm;
+    }
+  }
+
+  .about {
+    padding: 3mm 3.4mm;
+  }
+
+  .about p,
+  .footer-info p {
+    font-size: 3.55mm;
+    line-height: 1.6;
+  }
+
+  // Section headings already say Work / Other — the badge + "Latest role" row is redundant on paper.
+  .meta-row {
+    display: none !important;
+  }
+
+  .cards,
+  .cards.compact {
+    gap: 3mm;
+  }
+
+  // Title left, date right on one line; description underneath.
+  .card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 4mm;
+    row-gap: 1.2mm;
+    padding: 2mm 0 2mm 3.2mm;
+
+    h3 {
+      font-size: 3.6mm;
+    }
+
+    .date-lines {
+      text-align: right;
+      white-space: nowrap;
+      font-size: 2.9mm;
+    }
+
+    p {
+      grid-column: 1 / -1;
+      font-size: 3.45mm;
+      line-height: 1.55;
+    }
+  }
+
+  .experience .card::before,
+  .education .card::before {
+    top: 2.9mm;
+    transform: none;
+  }
+
+  // One-liner entries and soft skills sit side by side.
+  .other-experience .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .skills .cards.compact {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .other-experience .card,
+  .skills .card {
+    grid-template-columns: 1fr;
+
+    .date-lines {
+      text-align: left;
+    }
+  }
+
+  // Skill tags as plain "Label: a · b · c" lines instead of wrapping boxes.
+  .tech-skills {
+    grid-template-columns: 1fr;
+    gap: 1.2mm;
+    margin-top: 2mm;
+
+    .tech-group {
+      display: flex;
+      gap: 3mm;
+      align-items: baseline;
+    }
+
+    h3 {
+      flex: 0 0 44mm;
+      margin: 0;
+      font-size: 2.9mm;
+      letter-spacing: 0.1mm;
+    }
+
+    ul {
+      display: block;
+    }
+
+    li {
+      display: inline;
+      border: 0;
+      background: none;
+      padding: 0;
+      font-size: 3.2mm;
+
+      &:not(:last-child)::after {
+        content: ' · ';
+        color: #00a884;
+      }
+    }
+  }
+
+  .footer-info {
+    gap: 4mm;
+  }
+
+  .footer-info ul {
+    display: flex;
+    gap: 6mm;
+  }
+
+  .footer-info li {
+    font-size: 3.3mm;
   }
 }

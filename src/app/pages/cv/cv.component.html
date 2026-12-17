@@ -87,6 +87,20 @@
   <section class="about">
     <h2>{{ sectionLabels.skillProfile[lang] }}</h2>
     <p>{{ getTranslated(roleContent.skillInfo) }}</p>
+    @if (roleContent.technicalSkills) {
+      <div class="tech-skills">
+        @for (group of roleContent.technicalSkills; track group) {
+          <div class="tech-group">
+            <h3>{{ getTranslated(group.label) }}</h3>
+            <ul>
+              @for (skill of group.items; track skill) {
+                <li>{{ skill }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    }
   </section>
 
   <section class="experience">
@@ -115,7 +129,7 @@
   </section>
 
   @if (role !== 'general') {
-    <section class="experience">
+    <section class="experience other-experience">
       <h2>{{ sectionLabels.otherExperience[lang] }}</h2>
       <div class="cards">
         @for (item of otherExperienceForCurrentRole; track item; let i = $index) {
@@ -148,7 +162,7 @@
               <div>{{ dateLine }}</div>
             }
           </div>
-          <p>{{ getTranslated(item.description) }}</p>
+          <p>{{ getEducationDescription(item) }}</p>
         </article>
       }
     </div>
@@ -157,7 +171,7 @@
   <section class="skills">
     <h2>{{ sectionLabels.softSkills[lang] }}</h2>
     <div class="cards compact">
-      @for (item of profile.softSkills; track item; let i = $index) {
+      @for (item of softSkillsForCurrentRole; track item; let i = $index) {
         <article class="card" [style.--stagger-index]="i">
           <h3>{{ getTranslated(item.name) }}</h3>
           <p>{{ getTranslated(item.text) }}</p>
@@ -166,7 +180,7 @@
     </div>
   </section>
 
-  <section class="footer-info">
+  <section class="footer-info" [class.single]="roleContent.hideSpareTime">
     <div>
       <h2>{{ sectionLabels.languageSkills[lang] }}</h2>
       <ul>
@@ -176,9 +190,11 @@
       </ul>
     </div>
 
-    <div>
-      <h2>{{ sectionLabels.spareTime[lang] }}</h2>
-      <p>{{ getTranslated(profile.spareTime) }}</p>
-    </div>
+    @if (!roleContent.hideSpareTime) {
+      <div>
+        <h2>{{ sectionLabels.spareTime[lang] }}</h2>
+        <p>{{ getTranslated(profile.spareTime) }}</p>
+      </div>
+    }
   </section>
 </div>

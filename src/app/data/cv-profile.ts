@@ -32,28 +32,32 @@ export interface CvEducationItem {
   legacyDetails?: string;
 }
 
+export interface CvTechnicalSkillGroup {
+  label: LocalizedText;
+  items: string[];
+}
+
 export interface CvRoleContent {
   title: string;
   quote: LocalizedText;
   info: LocalizedText;
   skillInfo: LocalizedText;
-}
-
-export interface CvExperienceEmphasis {
-  highlightKeywords: string[];
-  descriptionFocus: 'technical' | 'support' | 'balanced';
+  /** Keyword list rendered under the Skill Profile — what recruiters scan for. */
+  technicalSkills?: CvTechnicalSkillGroup[];
+  /** Optional per-role rewrite of an experience entry, keyed by its `company` / `name` string. */
+  experienceDescriptions?: Record<string, LocalizedText>;
+  /** Optional per-role rewrite of an education entry, keyed by its English name. */
+  educationDescriptions?: Record<string, LocalizedText>;
+  /** Optional replacement for the shared soft-skills list. */
+  softSkills?: CvSoftSkill[];
+  /** Leave out the Spare Time section — used to keep job-targeted CVs to two pages. */
+  hideSpareTime?: boolean;
 }
 
 export interface CvProfile {
   id: number;
   name: string;
   lastName: string;
-  title: {
-    en: string;
-  };
-  title2: {
-    en: string;
-  };
   phone: string;
   email: string;
   license: string;
@@ -70,65 +74,45 @@ export interface CvProfile {
 
 export type CvRole = 'developer' | 'it-support' | 'general';
 
+/**
+ * Shared CV content. Descriptions here are the neutral defaults every preset uses
+ * (and the About page reads); presets in `roleContentByRole` override only what
+ * they need to angle differently.
+ */
 export const cvProfile: CvProfile = {
   id: 0,
   name: 'Niclas',
   lastName: 'Juul Schæffer',
-  title: { en: 'IT Support Specialist | Service Desk | 1st & 2nd Line' },
-  title2: { en: 'Calm, service-minded and structured under pressure' },
   phone: '+45 22 20 78 12',
   email: 'Niclasschaeffer96@gmail.com',
   license: 'AM, B',
   webpage: 'https://niclasjuul.dk',
   linkedin: 'https://www.linkedin.com/in/niclas-juul-schaeffer/',
   github: 'https://github.com/Niclasjuul96',
+  // Default soft skills (used by the General preset); other presets supply their own three.
   softSkills: [
     {
-      name: { en: 'User-centric service & empathy', da: 'Brugercentreret service & empati' },
+      name: { en: 'Service-minded communication', da: 'Servicemindet kommunikation' },
       level: 5,
       text: {
-        en: 'I meet users with patience and high empathy. Technical needs are translated into simple instructions, and expectations are aligned early in the call.',
-        da: 'Møder brugere med stor tålmodighed og empati. Tekniske behov oversættes til letforståelige instruktioner, og forventninger afstemmes tidligt i opkaldet.'
+        en: 'I meet people with patience and empathy, explain technical things in plain language and align expectations early.',
+        da: 'Møder folk med tålmodighed og empati, forklarer tekniske ting i et enkelt sprog og afstemmer forventninger tidligt.'
       }
     },
     {
-      name: { en: 'Calmness under pressure', da: 'Ro under pres (ESFJ-T)' },
+      name: { en: 'Structure & ownership', da: 'Struktur & ejerskab' },
       level: 5,
       text: {
-        en: 'Thrives in high-volume environments and 24/7 shifts. I maintain structure, prioritize effectively, and create psychological safety for both users and the team.',
-        da: 'Trives i et miljø med højt tempo og skiftende arbejdstider. Bevarer strukturen, prioriterer skarpt og skaber ro for både brugeren og teamet.'
+        en: 'I follow tasks through to the end, document what I do and close loose ends, so nothing falls between two chairs.',
+        da: 'Følger opgaver helt til dørs, dokumenterer det jeg gør og lukker løse ender, så intet falder mellem to stole.'
       }
     },
     {
-      name: { en: 'Structure & ticket ownership', da: 'Struktur & sagsansvar' },
+      name: { en: 'Calm teamwork under pressure', da: 'Rolig under pres & godt teamarbejde' },
       level: 5,
       text: {
-        en: 'Methodical approach to incident handling. I follow tickets all the way through, close loose ends, and ensure high documentation quality in the ITSM tool.',
-        da: 'Metodisk tilgang til incidenthåndtering. Følger sager helt til dørs, lukker løse ender og sikrer høj dokumentationskvalitet i ITSM-systemet.'
-      }
-    },
-    {
-      name: { en: 'Knowledge sharing & ITIL culture', da: 'Vidensdeling & ITIL-kultur' },
-      level: 4,
-      text: {
-        en: 'Contributes actively to standardizing solutions, updating knowledge base articles, and ensuring consistent service quality across shifts.',
-        da: 'Bidrager aktivt til standardisering af løsninger, opdatering af KB-artikler og sikring af en ensartet servicekvalitet på tværs af vagthold.'
-      }
-    },
-    {
-      name: { en: 'Feedback-driven optimization', da: 'Feedback-drevet optimering' },
-      level: 4,
-      text: {
-        en: 'Actively uses user feedback and performance metrics to optimize support workflows and personal service delivery.',
-        da: 'Opsøger og bruger aktivt feedback fra brugere og målinger til at optimere supportflowet og den personlige serviceleverance.'
-      }
-    },
-    {
-      name: { en: 'Team cooperation & collaboration', da: 'Teamarbejde & samarbejde (ESFJ-T)' },
-      level: 5,
-      text: {
-        en: 'Acts as a strong bridge between 1st, 2nd, and 3rd line. Promotes alignment, a positive team spirit, and smooth collaboration across specialized teams.',
-        da: 'Fungerer som en stærk bro mellem 1st, 2nd og 3rd line. Skaber godt humør, alignment og et smidigt samarbejde på tværs af faggrupper.'
+        en: 'I keep my head clear when things are busy, prioritise what matters most, and help create a good, collaborative atmosphere.',
+        da: 'Bevarer overblikket, når det går stærkt, prioriterer det vigtigste og bidrager til en god stemning og et godt samarbejde.'
       }
     }
   ],
@@ -138,13 +122,11 @@ export const cvProfile: CvProfile = {
       company: 'Customer Support Specialist - CCC Nordic',
       description: {
         en:
-          'At CCC Nordic, I deliver high-volume 1st and 2nd line phone support with a calm, structured, and solution-focused approach. ' +
-          'I perform advanced technical troubleshooting, prioritize incoming incidents based on business impact, and ensure detailed documentation in our ITSM tools. ' +
-          'The role has significantly sharpened my ability to manage complex cases, set clear expectations, and maintain high service delivery across busy shifts.',
+          'Customer-facing support in a high-volume contact centre, where much of the day is customer service by phone. ' +
+          'I also handle technical 1st and 2nd line cases: narrowing down the issue, documenting it in the ticketing system and escalating to specialist teams when needed.',
         da:
-          'Yder daglig 1st og 2nd line telefonisk support i et it-miljø med højt tempo, hvor jeg håndterer komplekse tekniske problemstillinger og guider brugere sikkert igennem fejlfinding. ' +
-          'Jeg foretager visitation og prioritering af incidents baseret på forretningskritikalitet, dokumenterer sager grundigt i ITSM-systemer og følger dem helt til afslutning. ' +
-          'Rollen har styrket min evne til at bevare det fulde overblik under pres og sikre en ensartet, høj servicekvalitet på alle vagter.'
+          'Kundevendt support i et kontaktcenter med højt tempo, hvor en stor del af dagen er telefonisk kundeservice. ' +
+          'Jeg håndterer også tekniske 1st og 2nd line-sager: indsnævrer problemet, dokumenterer det i sagssystemet og eskalerer til specialistteams, når det er nødvendigt.'
       }
     },
     {
@@ -152,27 +134,19 @@ export const cvProfile: CvProfile = {
       company: 'Developer - ITAGIL',
       description: {
         en:
-          'At ITAGIL, tailored software solutions are developed for clients. The company\'s CMS is enhanced,' +
-          ' and client websites are built and maintained to meet specific requirements. New features are delivered,' +
-          ' existing systems are maintained and optimized, and issues are diagnosed and resolved to ensure reliability.' +
-          ' Projects are delivered efficiently and to a high standard through close team collaboration.',
+          'Developed and maintained client solutions and the company\'s CMS, delivering new features and client websites. ' +
+          'Diagnosed and fixed bugs across code, configuration and database, working closely with colleagues and clients.',
         da:
-          'Udviklede og vedligeholdt skræddersyede softwareløsninger og virksomhedens CMS. Implementerede nye funktioner, ' +
-          'fejlrettede eksisterende systemer og bidrog til stabile løsninger gennem tæt samarbejde med teamet.'
+          'Udviklede og vedligeholdt kundeløsninger og virksomhedens CMS og leverede nye funktioner og kundewebsites. ' +
+          'Fejlfandt og rettede fejl på tværs af kode, konfiguration og database i tæt samarbejde med kolleger og kunder.'
       }
     },
     {
       date: 'Jun. 2022 - Aug. 2023',
       company: 'Webshop Assistant - Alex Cykler (Part time)',
       description: {
-        en:
-          'At Alex Cykler, the e-commerce webshop was established and maintained. Product listings were created' +
-          ' and kept up to date to ensure accurate information across the platform. Warehouse operations were supported,' +
-          ' including packing and shipping customer orders.',
-        da:
-          'Hos Alex Cykler blev e-commerce-webshoppen etableret og vedligeholdt. Produktlister blev oprettet og ' +
-          'løbende opdateret for at sikre korrekte oplysninger på platformen. Lageropgaver blev understøttet, herunder ' +
-          'pakning og forsendelse af kundeordrer.'
+        en: 'Part-time alongside my studies: set up and maintained the webshop and its product data, and helped with order fulfilment.',
+        da: 'Deltid ved siden af studiet: etablerede og vedligeholdt webshoppen og dens produktdata og hjalp med ordrehåndtering.'
       }
     },
     {
@@ -180,19 +154,15 @@ export const cvProfile: CvProfile = {
       company: 'IT Support Specialist - Technical Education Copenhagen',
       description: {
         en:
-          'Delivered comprehensive 1st and 2nd level IT support for students, teachers, and administrative staff. ' +
-          'Diagnosed and resolved hardware, software, and network issues, configured and deployed workstations, and managed users in Active Directory and Entra ID. ' +
-          'Set up and maintained AV equipment in classrooms and meeting rooms, including projectors, screens, and cabling. ' +
-          'Worked structured with ITIL-based IT Service Management for incident handling, asset management, and documentation, ensuring stable and reliable operations.',
+          '1st and 2nd line IT support for students, teachers and staff: troubleshooting hardware, software and network issues, deploying workstations, installing AV equipment, and managing users in Active Directory and Entra ID. ' +
+          'Worked within ITIL-based processes for incidents, assets and documentation.',
         da:
-          'Leverede bred 1st og 2nd level IT-support til både elever, undervisere og administrative medarbejdere. ' +
-          'Diagnosticerede og løste hardware-, software- og netværksfejl, klargjorde arbejdsstationer samt administrerede brugere og rettigheder i Active Directory og Entra ID. ' +
-          'Opsatte og vedligeholdt AV-udstyr i klasse- og mødelokaler, herunder projektorer, skærme og kabling. ' +
-          'Arbejdede struktureret med ITIL-baseret IT Service Management til incidenthåndtering, asset management og fejlsøgning, hvilket sikrede stabil og effektiv supportdrift.'
+          '1st og 2nd line IT-support til elever, undervisere og ansatte: fejlsøgning af hardware, software og netværk, klargøring af arbejdsstationer, opsætning af AV-udstyr og brugeradministration i Active Directory og Entra ID. ' +
+          'Arbejdede i ITIL-baserede processer for incidents, assets og dokumentation.'
       }
     }
   ],
-   education: [
+  education: [
     {
       date: 'Jun. 2022 - Feb. 2025',
       name: {
@@ -201,11 +171,11 @@ export const cvProfile: CvProfile = {
       },
       description: {
         en:
-          'Gained a deep analytical foundation in software architecture, operating systems, and distributed applications. ' +
-          'This engineering background significantly strengthens my root-cause analysis skills, allowing me to understand complex system dependencies and troubleshoot advanced errors that go beyond standard support procedures.',
+          'Studied software engineering at DTU, excelling in the software and development courses. ' +
+          'Operating systems, computer systems, algorithms and distributed applications gave me a solid understanding of what happens beneath an application, and I used Python and Java throughout.',
         da:
-          'Studerede Software Engineering på DTU med fokus på softwarearkitektur, operativsystemer og distribuerede applikationer. ' +
-          'Uddannelsen har givet mig stærke analytiske evner og en dyb systemforståelse, hvilket ruster mig til avanceret fejlsøgning og root-cause analyse i komplekse it-infrastrukturer.'
+          'Studerede software engineering på DTU, hvor jeg klarede mig særdeles godt i software- og udviklingsfagene. ' +
+          'Operativsystemer, computersystemer, algoritmer og distribuerede applikationer gav mig en solid forståelse af, hvad der sker under en applikation, og jeg brugte Python og Java gennem hele studiet.'
       },
       legacyDetails:
         'Operating Systems, Algorithms and Data Structures, Computer Systems, Introduction to Coordination of Distributed Applications, UX Design and Prototype Development, Software Engineering, Project Management, Physics 1, Introductory Programming'
@@ -218,13 +188,11 @@ export const cvProfile: CvProfile = {
       },
       description: {
         en:
-          'Completed a comprehensive IT education combining software development with enterprise operations, built directly on top of an initial support/infrastructure specialization. ' +
-          'Acquired robust skills within Windows/Linux server technologies, virtualization, and networking. ' +
-          'The program had a strong emphasis on IT Service Management (ITIL), bridges the gap between technical operations and structured end-user support.',
+          'IT education combining development and operations: Windows and Linux servers, virtualization, backup, databases, Java and C#, with a strong ITIL focus. ' +
+          'Completed the Cisco Networking Academy CCNA courses 1–4 in networking, routing and switching.',
         da:
-          'Uddannet datatekniker med kombination af softwareudvikling, netværk og it-drift, som bygger direkte videre på en indledende specialisering inden for support/infrastruktur. ' +
-          'Opnåede bred teknisk indsigt i Windows/Linux serverteknologier, netværk og virtualisering. ' +
-          'Uddannelsen indeholdt stort fokus på IT Service Management (ITIL), hvilket sikrer en struktureret og procesorienteret tilgang til support og fejlsøgning.'
+          'IT-uddannelse, der kombinerer udvikling og drift: Windows- og Linux-servere, virtualisering, backup, databaser, Java og C# med stort fokus på ITIL. ' +
+          'Gennemførte Cisco Networking Academy CCNA-kurserne 1–4 i netværk, routing og switching.'
       },
       legacyDetails:
         'Information Technology, Technical Subjects, Advanced Operating Systems, Backup Technology, Computer Technology, Server Technology, Programming (Java), Programming (C#), Database Systems, IT Requirement Specification, System Development and Project Management, Virtualization, Embedded Controller, Programming of Mobile Applications, IT Service Management, Network Technology, Web Server Technology'
@@ -235,46 +203,34 @@ export const cvProfile: CvProfile = {
       date: 'Jan. 2026 - Feb. 2026',
       name: 'Thansen',
       description: {
-        en:
-          'In the role at Thansen, customer service and sales activities were handled, including selling automotive parts and accessories and assisting customers with their requests. Communication skills were strengthened and a service-minded approach was reinforced.',
-        da:
-          'Leverede kundeservice og rådgivning omkring reservedele og tilbehør. Arbejdede med salg, problemløsning og vejledning af kunder, hvilket styrkede mine kommunikationsevner og min evne til hurtigt at afdække kunders behov.'
+        en: 'Customer service and sales of automotive parts, quickly identifying what each customer needed.',
+        da: 'Kundeservice og salg af reservedele med fokus på hurtigt at afdække kundens behov.'
       }
     },
     {
       date: ['Dec. 2019 - Mar. 2025', 'Dec. 2025 - Dec. 2025'],
       name: 'Bog og Ide',
       description: {
-        en:
-          'Sales and customer service activities were handled, including selling books, board games, and toys ' +
-          'and assisting customers with their requests. Communication skills were strengthened and a service-minded ' +
-          'approach was reinforced.',
-        da:
-          'Leverede daglig kundeservice og rådgivning i et travlt butiksmiljø. Hjalp kunder med at finde de rette produkter og sikrede en positiv kundeoplevelse gennem god kommunikation og høj service.'
+        en: 'Customer service and sales in a busy retail store.',
+        da: 'Kundeservice og salg i en travl butik.'
       }
     },
     {
       date: 'Apr. 2017 - Jun. 2021',
       name: 'Beredskabets venner',
       description: {
-        en:
-          'Supported tasks related to customer service, communications, and situation handling in time-critical settings. ' +
-          'This experience sharpened my ability to stay calm, coordinate effectively, and act decisively when operations are critical and unexpected situations demand a fast, level-headed response.',
-        da:
-          'Deltog i frivilligt arbejde med fokus på kommunikation, koordinering og håndtering af uforudsete situationer under tidspres. ' +
-          'Erfaringen har skærpet min evne til at bevare overblikket, samarbejde effektivt og handle roligt, når driften er kritisk, og situationen kræver hurtig og korrekt handling.'
+        en: 'Volunteer work with communication and coordination in time-critical situations, building the ability to stay calm and act decisively.',
+        da: 'Frivilligt arbejde med kommunikation og koordinering i tidskritiske situationer, som har lært mig at bevare roen og handle beslutsomt.'
       }
     }
   ],
   spareTime: {
     en:
-      'I spend most of my spare time with my family, including my two kids, ' +
-      'enjoying quality moments together. Additionally, I prioritize staying active by ' +
-      'running and going to the gym, which helps me maintain both physical and mental well-being.',
+      'I spend most of my spare time with my family, including my two kids. ' +
+      'I also prioritise staying active by running and going to the gym, which keeps me in good physical and mental shape.',
     da:
-      'Jeg bruger det meste af min fritid sammen med min familie, herunder mine to børn, ' +
-      'hvor vi nyder kvalitetstid sammen. Derudover prioriterer jeg at holde mig aktiv ved at løbe ' +
-      'og gå i fitness, hvilket hjælper mig med at opretholde både fysisk og mental velvære.'
+      'Jeg bruger det meste af min fritid sammen med min familie, herunder mine to børn. ' +
+      'Derudover prioriterer jeg at holde mig aktiv med løb og fitness, som holder mig i god fysisk og mental form.'
   },
   spokenLanguages: [
     { en: 'Danish - Native', da: 'Dansk - Modersmål' },
@@ -286,106 +242,193 @@ export const roleContentByRole: Record<CvRole, CvRoleContent> = {
   developer: {
     title: 'Full Stack Developer',
     quote: {
-      en: 'Passionate developer building scalable web solutions with modern technology. Frontend-focused with strong backend fundamentals.',
-      da: 'Dedikeret udvikler der bygger skalerbare web-løsninger med moderne teknologi. Frontend-fokuseret med stærk backend-viden.'
+      en: 'Developer who builds web solutions end to end, with a support background that keeps the user in focus.',
+      da: 'Udvikler, der bygger webløsninger fra start til slut, med en supportbaggrund der holder brugeren i fokus.'
     },
     info: {
       en:
-        'Full stack developer with expertise in building responsive web applications using React, JavaScript, HTML, and CSS. ' +
-        'I design and implement scalable backend solutions using ASP.NET and C# with SQL Server databases. ' +
-        'Experienced with WordPress customization and XML/XSLT for data transformation. ' +
-        'I focus on clean, maintainable code that delivers real value, from architectural decisions to final deployment.',
+        'Full stack developer with professional experience from ITAGIL, where I developed and maintained client solutions and the company\'s CMS. ' +
+        'I build frontends with TypeScript, React and Angular, and backends with C# and ASP.NET on SQL Server. ' +
+        'I am used to working in existing codebases and tracking bugs across code, configuration and database, and my years in IT support mean I build with the end user in mind.',
       da:
-        'Full stack-udvikler med ekspertise i at bygge responsive web-applikationer med React, JavaScript, HTML og CSS. ' +
-        'Jeg designer og implementerer skalerbare backend-løsninger med ASP.NET og C# med SQL Server-databaser. ' +
-        'Erfaring med WordPress-tilpasning og XML/XSLT til datatransformation. ' +
-        'Jeg fokuserer på ren, vedligeholdelig kode, der leverer reel værdi fra arkitektur til deployment.'
+        'Full stack-udvikler med professionel erfaring fra ITAGIL, hvor jeg udviklede og vedligeholdt kundeløsninger og virksomhedens CMS. ' +
+        'Jeg bygger frontends med TypeScript, React og Angular og backends med C# og ASP.NET på SQL Server. ' +
+        'Jeg er vant til at arbejde i eksisterende kodebaser og finde fejl på tværs af kode, konfiguration og database, og mine år i IT-support betyder, at jeg altid bygger med slutbrugeren for øje.'
     },
     skillInfo: {
       en:
-        'My development stack includes React for dynamic frontend interfaces, C# and ASP.NET for robust backend services, ' +
-        'and SQL Server for data management. I\'m comfortable with full development lifecycle including design, implementation, ' +
-        'testing, and deployment. I value clean code, performance optimization, and creating intuitive user experiences.',
+        'Software engineering studies at DTU gave me a solid grounding in algorithms, operating systems and distributed systems, and I keep my problem solving sharp in Python. ' +
+        'I have also worked with WordPress customisation and XML/XSLT for data transformation. ' +
+        'I value clean, maintainable code that the next developer can understand, and version control with Git.',
       da:
-        'Mit udviklings-stakk includes React til dynamiske frontend-grænseflader, C# og ASP.NET til robuste backend-services, ' +
-        'og SQL Server til datastyring. Jeg er fortrolig med hele udviklingscyklus inklusive design, implementering, ' +
-        'test og deployment. Jeg værdisætter ren kode, performance-optimering og intuitive brugeroplevelser.'
-    }
+        'Studier i software engineering på DTU gav mig et solidt fundament i algoritmer, operativsystemer og distribuerede systemer, og jeg holder min problemløsning skarp i Python. ' +
+        'Jeg har også arbejdet med tilpasning af WordPress og XML/XSLT til datatransformation. ' +
+        'Jeg værdsætter ren, vedligeholdelig kode, som den næste udvikler kan forstå, og versionsstyring med Git.'
+    },
+    technicalSkills: [
+      {
+        label: { en: 'Frontend', da: 'Frontend' },
+        items: ['TypeScript', 'JavaScript', 'React', 'Angular', 'HTML', 'CSS / SCSS']
+      },
+      {
+        label: { en: 'Backend', da: 'Backend' },
+        items: ['C#', 'ASP.NET', 'Node.js', 'Java', 'Python']
+      },
+      {
+        label: { en: 'Data', da: 'Data' },
+        items: ['SQL', 'SQL Server', 'MongoDB', 'Firebase / Firestore', 'XML / XSLT']
+      },
+      {
+        label: { en: 'Tools & practice', da: 'Værktøjer & praksis' },
+        items: ['Git', 'WordPress', 'CMS development', 'Debugging', 'Code in existing codebases']
+      }
+    ],
+    experienceDescriptions: {
+      'Developer - ITAGIL': {
+        en:
+          'Developed and maintained tailored client solutions and the company\'s CMS, building new features and client websites. ' +
+          'Worked daily in an existing codebase, diagnosing bugs across code, configuration and database and using SQL to trace data, in close collaboration with colleagues and clients.',
+        da:
+          'Udviklede og vedligeholdt skræddersyede kundeløsninger og virksomhedens CMS og byggede nye funktioner og kundewebsites. ' +
+          'Arbejdede dagligt i en eksisterende kodebase, fejlfandt på tværs af kode, konfiguration og database og brugte SQL til at spore data, i tæt samarbejde med kolleger og kunder.'
+      }
+    },
+    softSkills: [
+      {
+        name: { en: 'Problem solving & debugging', da: 'Problemløsning & fejlfinding' },
+        level: 5,
+        text: {
+          en: 'I break problems down methodically and trace bugs to their root cause instead of patching symptoms.',
+          da: 'Bryder problemer metodisk ned og finder den egentlige årsag til fejl i stedet for at lappe på symptomerne.'
+        }
+      },
+      {
+        name: { en: 'Collaboration & communication', da: 'Samarbejde & kommunikation' },
+        level: 5,
+        text: {
+          en: 'I work closely with colleagues and clients, ask when something is unclear and explain technical trade-offs in plain language.',
+          da: 'Arbejder tæt sammen med kolleger og kunder, spørger når noget er uklart og forklarer tekniske afvejninger i et enkelt sprog.'
+        }
+      },
+      {
+        name: { en: 'User focus', da: 'Brugerfokus' },
+        level: 5,
+        text: {
+          en: 'Years of supporting end users taught me what makes software frustrating, and I build to avoid it.',
+          da: 'Mange år med support af slutbrugere har lært mig, hvad der gør software frustrerende, og jeg bygger for at undgå det.'
+        }
+      }
+    ]
   },
   'it-support': {
     title: 'IT Support Specialist | Service Desk | 1st & 2nd Line',
     quote: {
-      en: 'Service-minded IT supporter motivated by contributing to a busy ServiceDesk with structured incident handling and a calm approach under pressure.',
-      da: 'Serviceminded IT-supporter, der motiveres af at bidrage til en travl ServiceDesk med struktureret incidenthåndtering og ro under pres.'
+      en: 'Service-minded IT supporter with structured case handling and a calm approach under pressure.',
+      da: 'Servicemindet IT-supporter med struktureret sagsbehandling og ro under pres.'
     },
     info: {
       en:
-        'IT supporter highly motivated by delivering reliable support for a ServiceDesk to keep internal users running smoothly. ' +
-        'I have strong hands-on experience with 1st and 2nd line phone support, structured incident handling, and clear communication under pressure. ' +
-        'I take pride in ownership of tickets from first contact to final resolution, ensuring expectations are aligned. ' +
-        'My logical and development background allows me to analyze complex technical errors quickly, while always maintaining a calm, empathetic, and service-minded approach.',
+        'Service-minded IT supporter with 1st and 2nd line experience from Technical Education Copenhagen and customer-facing support at CCC Nordic. ' +
+        'I take ownership of cases from first contact to resolution, communicate clearly under pressure and document thoroughly. ' +
+        'My software development background helps me understand complex errors and give specialist teams exactly what they need when a case is escalated.',
       da:
-        'IT-supporter med stor motivation for at levere stabil support i en ServiceDesk, der sikrer, at kollegerne hjælpes godt videre. ' +
-        'Jeg har solid praktisk erfaring med både 1st og 2nd line support, telefonisk fejlfinding og struktureret sagsbehandling i travle driftsmiljøer. ' +
-        'Jeg tager fuldt ejerskab over incidents fra første opkald til endelig løsning og sikrer en tæt, tryg forventningsafstemning med brugeren. ' +
-        'Min tekniske baggrund gør mig i stand til hurtigt at analysere komplekse problemer og eskalere korrekt, uden at miste det servicemindede fokus.'
+        'Servicemindet IT-supporter med erfaring fra 1st og 2nd line support på Technical Education Copenhagen og kundevendt support hos CCC Nordic. ' +
+        'Jeg tager ejerskab over sager fra første kontakt til løsning, kommunikerer klart under pres og dokumenterer grundigt. ' +
+        'Min baggrund i softwareudvikling hjælper mig med at forstå komplekse fejl og give specialistteams præcis det, de har brug for, når en sag eskaleres.'
     },
     skillInfo: {
       en:
-        'My profile bridges technical understanding with structured service delivery based on ITIL processes. ' +
-        'I work methodically with Incident Management, documentation, and root-cause analysis to ensure high service quality. ' +
-        'I am adept at translating technical concepts into simple instructions for users with varied backgrounds. ' +
-        'My software engineering background acts as a strong tool for understanding advanced systems and collaborating effectively with specialized 3rd line teams.',
+        'I work in a structured, ITIL-based way with incident handling, documentation and knowledge sharing. ' +
+        'I have hands-on experience with user and permission management in Active Directory and Entra ID, workstation deployment, and hardware, software and network troubleshooting, ' +
+        'backed by a Data Technician education and the Cisco Networking Academy CCNA courses 1–4.',
       da:
-        'Min profil forener teknisk problemløsning med struktureret serviceleverance baseret på ITIL-processer. ' +
-        'Jeg arbejder metodisk med Incident Management, dokumentation og fejlsøgning, hvilket sikrer en ensartet og høj servicekvalitet. ' +
-        'Jeg er vant til at omstille min kommunikation og gøre tekniske løsninger letforståelige for alle typer af medarbejdere. ' +
-        'Min baggrund inden for softwareudvikling giver mig desuden en stærk fordel, når komplekse systemfejl skal gennemskues og formidles videre til specialister.'
-    }
+        'Jeg arbejder struktureret og ITIL-baseret med incidenthåndtering, dokumentation og vidensdeling. ' +
+        'Jeg har praktisk erfaring med bruger- og rettighedsstyring i Active Directory og Entra ID, klargøring af arbejdsstationer samt fejlsøgning af hardware, software og netværk, ' +
+        'understøttet af en datatekniker-uddannelse og Cisco Networking Academy CCNA-kurserne 1–4.'
+    },
+    technicalSkills: [
+      {
+        label: { en: 'Support & ITSM', da: 'Support & ITSM' },
+        items: ['ITIL', 'Incident management', 'ITSM ticketing', 'Knowledge base articles', 'Escalation']
+      },
+      {
+        label: { en: 'Microsoft', da: 'Microsoft' },
+        items: ['Windows', 'Windows Server', 'Active Directory', 'Entra ID']
+      },
+      {
+        label: { en: 'Hardware & network', da: 'Hardware & netværk' },
+        items: ['Workstation deployment', 'Hardware troubleshooting', 'Networking (Cisco CCNA 1–4 courses)', 'AV equipment']
+      },
+      {
+        label: { en: 'Technical', da: 'Teknisk' },
+        items: ['SQL', 'Python', 'Java', 'C#', 'Git']
+      }
+    ],
+    softSkills: [
+      {
+        name: { en: 'User-centric service & empathy', da: 'Brugercentreret service & empati' },
+        level: 5,
+        text: {
+          en: 'I meet users with patience, translate technical needs into simple instructions and align expectations early in the call.',
+          da: 'Møder brugere med tålmodighed, oversætter tekniske behov til enkle instruktioner og afstemmer forventninger tidligt i opkaldet.'
+        }
+      },
+      {
+        name: { en: 'Calm & structured under pressure', da: 'Rolig & struktureret under pres' },
+        level: 5,
+        text: {
+          en: 'Used to high-volume shifts. I keep the overview, prioritise by impact and keep a calm tone for both users and the team.',
+          da: 'Vant til travle vagter. Bevarer overblikket, prioriterer efter konsekvens og holder en rolig tone over for både brugere og team.'
+        }
+      },
+      {
+        name: { en: 'Ownership & knowledge sharing', da: 'Ejerskab & vidensdeling' },
+        level: 5,
+        text: {
+          en: 'I follow cases through to the end, document thoroughly and update knowledge base articles so the whole team benefits.',
+          da: 'Følger sager helt til dørs, dokumenterer grundigt og opdaterer vidensartikler, så hele teamet får gavn af det.'
+        }
+      }
+    ]
   },
   general: {
-    title: 'Professional Profile',
+    title: 'IT Support & Software Development',
     quote: {
-      en: 'Versatile professional with a diverse skill set, combining technical expertise with strong problem-solving and communication abilities.',
-      da: 'Alsidig professionel med et bredt kompetencesæt, der kombinerer teknisk ekspertise med stærke problemløsnings- og kommunikationsevner.'
+      en: 'IT professional combining technical depth with a calm, service-minded way of working.',
+      da: 'IT-profil, der kombinerer teknisk dybde med en rolig og servicemindet arbejdsform.'
     },
     info: {
       en:
-        'Professional with a comprehensive background spanning IT support, software development, and diverse project work. ' +
-        'I bring technical depth combined with a service-minded approach to solving challenges. ' +
-        'Experienced in both technical implementation and user-focused problem solving, I excel at bridging the gap between complex technical concepts ' +
-        'and practical business needs. My background enables me to work effectively across different roles and industries.',
+        'IT professional with experience across IT support, software development and customer service. ' +
+        'I combine technical depth from software engineering studies at DTU and a Data Technician education with a calm, service-minded way of working, ' +
+        'and I am at my best bridging the gap between technical problems and the people who depend on the solution.',
       da:
-        'Professionel med en omfattende baggrund inden for IT support, softwareudvikling og varieret projektarbejde. ' +
-        'Jeg bringer teknisk dybde kombineret med en serviceminded tilgang til problemløsning. ' +
-        'Erfaring med både teknisk implementering og brugerfokuseret problemløsning gør mig i stand til at bygge bro mellem komplekse tekniske koncepter ' +
-        'og praktiske forretningsbehov. Min baggrund gør mig i stand til at arbejde effektivt på tværs af forskellige roller og brancher.'
+        'IT-profil med erfaring fra IT-support, softwareudvikling og kundeservice. ' +
+        'Jeg kombinerer teknisk dybde fra studier i software engineering på DTU og en datatekniker-uddannelse med en rolig og servicemindet arbejdsform, ' +
+        'og jeg er bedst, når jeg kan bygge bro mellem tekniske problemer og de mennesker, der er afhængige af løsningen.'
     },
     skillInfo: {
       en:
-        'My professional toolkit includes both technical development skills (frontend, backend, databases) and support expertise (troubleshooting, user support, systems administration). ' +
-        'I combine these with strong soft skills: clear communication, structured problem-solving, and the ability to adapt to different environments. ' +
-        'Whether building solutions, supporting users, or coordinating across teams, I bring the same commitment to quality and continuous improvement.',
+        'On the development side I work with TypeScript, React, C#, SQL and Python; on the support side with Windows, Active Directory and Entra ID in a structured, ITIL-based way. ' +
+        'Alongside this I bring clear communication, structured problem solving and years of customer-facing experience.',
       da:
-        'Mit professionelle værktøj omfatter både tekniske udviklingsfærdigheder (frontend, backend, databaser) og support-ekspertise (fejlfinding, bruger-support, systemadministration). ' +
-        'Jeg kombinerer disse med stærke personlige kompetencer: klar kommunikation, struktureret problemløsning og evnen til at tilpasse mig forskellige miljøer. ' +
-        'Uanset om jeg bygger løsninger, supporter brugere eller koordinerer på tværs af teams, bringer jeg samme dedikation til kvalitet og kontinuerlig forbedring.'
-    }
-  }
-};
-
-export const experienceEmphasisByRole: Record<CvRole, CvExperienceEmphasis> = {
-  developer: {
-    highlightKeywords: ['development', 'built', 'designed', 'implemented', 'frontend', 'backend', 'API', 'react', 'database'],
-    descriptionFocus: 'technical'
-  },
-  'it-support': {
-    highlightKeywords: ['support', 'resolved', 'troubleshot', 'maintained', 'user support', 'systems', 'documented', 'trained'],
-    descriptionFocus: 'support'
-  },
-  general: {
-    highlightKeywords: ['developed', 'supported', 'managed', 'implemented', 'solved', 'coordinated', 'optimized', 'improved'],
-    descriptionFocus: 'balanced'
+        'På udviklingssiden arbejder jeg med TypeScript, React, C#, SQL og Python, og på supportsiden med Windows, Active Directory og Entra ID på en struktureret, ITIL-baseret måde. ' +
+        'Derudover bidrager jeg med klar kommunikation, struktureret problemløsning og mange års kundevendt erfaring.'
+    },
+    technicalSkills: [
+      {
+        label: { en: 'Development', da: 'Udvikling' },
+        items: ['TypeScript', 'React', 'Angular', 'C#', 'Java', 'Python', 'SQL']
+      },
+      {
+        label: { en: 'IT & infrastructure', da: 'IT & infrastruktur' },
+        items: ['Windows Server', 'Active Directory', 'Entra ID', 'Networking (Cisco CCNA 1–4 courses)', 'ITIL']
+      },
+      {
+        label: { en: 'Tools', da: 'Værktøjer' },
+        items: ['Git', 'ITSM ticketing', 'WordPress']
+      }
+    ]
   }
 };
 

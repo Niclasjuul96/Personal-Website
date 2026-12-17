@@ -4,6 +4,7 @@ import {
   cvProfile,
   roleContentByRole,
   type CvEducationItem,
+  type CvSoftSkill,
   type CvRole,
   type DateRange,
   type LocalizedText,
@@ -41,15 +42,15 @@ export class CvComponent implements OnInit, OnDestroy {
     { code: 'da', label: 'Dansk' }
   ];
   protected readonly roleOptions: Array<{ key: CvRole; labelEn: string; labelDa: string }> = [
-    { key: 'developer', labelEn: 'Software Engineer', labelDa: 'Softwareudvikler' },
+    { key: 'developer', labelEn: 'Developer', labelDa: 'Udvikler' },
     { key: 'it-support', labelEn: 'IT Support', labelDa: 'IT Support' },
     { key: 'general', labelEn: 'General Profile', labelDa: 'Generel Profil' }
   ];
   protected readonly exportPresets: ExportPreset[] = [
-    { lang: 'en', role: 'developer', label: 'EN - Software Engineer' },
+    { lang: 'en', role: 'developer', label: 'EN - Developer' },
     { lang: 'en', role: 'it-support', label: 'EN - IT Support' },
     { lang: 'en', role: 'general', label: 'EN - General Profile' },
-    { lang: 'da', role: 'developer', label: 'DA - Softwareudvikler' },
+    { lang: 'da', role: 'developer', label: 'DA - Udvikler' },
     { lang: 'da', role: 'it-support', label: 'DA - IT Support' },
     { lang: 'da', role: 'general', label: 'DA - Generel Profil' }
   ];
@@ -78,6 +79,7 @@ export class CvComponent implements OnInit, OnDestroy {
   protected combinedExperience: DisplayExperienceItem[] = [];
   protected experienceForCurrentRole: DisplayExperienceItem[] = [];
   protected otherExperienceForCurrentRole: DisplayExperienceItem[] = [];
+  protected softSkillsForCurrentRole: CvSoftSkill[] = [];
 
   ngOnInit(): void {
     this.loadPreferences();
@@ -147,6 +149,11 @@ export class CvComponent implements OnInit, OnDestroy {
     return item.name[this.lang];
   }
 
+  protected getEducationDescription(item: CvEducationItem): string {
+    const override = this.roleContent.educationDescriptions?.[item.name.en];
+    return (override ?? item.description)[this.lang];
+  }
+
   protected getTranslated(text: LocalizedText): string {
     return text[this.lang];
   }
@@ -184,6 +191,7 @@ export class CvComponent implements OnInit, OnDestroy {
   private refreshExperienceLists(): void {
     this.experienceForCurrentRole = this.computeExperienceForCurrentRole();
     this.otherExperienceForCurrentRole = this.computeOtherExperienceForCurrentRole();
+    this.softSkillsForCurrentRole = this.roleContent.softSkills ?? this.profile.softSkills;
   }
 
   private computeExperienceForCurrentRole(): DisplayExperienceItem[] {
@@ -194,7 +202,7 @@ export class CvComponent implements OnInit, OnDestroy {
     return this.profile.workExperience.map((item) => ({
       label: item.company,
       date: item.date,
-      description: item.description,
+      description: this.descriptionForCurrentRole(item.company, item.description),
       isWorkExperience: true
     }));
   }
@@ -207,9 +215,14 @@ export class CvComponent implements OnInit, OnDestroy {
     return this.profile.otherExperience.map((item) => ({
       label: item.name,
       date: item.date,
-      description: item.description,
+      description: this.descriptionForCurrentRole(item.name, item.description),
       isWorkExperience: false
     }));
+  }
+
+  /** Job-targeted presets can rewrite an entry's description, keyed by its company/name. */
+  private descriptionForCurrentRole(key: string, fallback: LocalizedText): LocalizedText {
+    return this.roleContent.experienceDescriptions?.[key] ?? fallback;
   }
 
   private buildCombinedExperience(): DisplayExperienceItem[] {
@@ -233,7 +246,7 @@ export class CvComponent implements OnInit, OnDestroy {
   private generateFilename(role: CvRole, lang: SupportedLanguage): string {
     let roleText = 'General';
     if (role === 'developer') {
-      roleText = 'SoftwareEngineer';
+      roleText = 'Developer';
     } else if (role === 'it-support') {
       roleText = 'ITSupport';
     }
