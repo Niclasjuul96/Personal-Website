@@ -339,21 +339,21 @@ export const roleContentByRole: Record<CvRole, CvRoleContent> = {
     skillInfo: {
       en:
         'I work in a structured, ITIL-based way with incident handling, documentation and knowledge sharing. ' +
-        'I have hands-on experience with user and permission management in Active Directory and Entra ID, workstation deployment, and hardware, software and network troubleshooting, ' +
+        'I have hands-on experience with Microsoft 365 support, case handling in ServiceNow, user and permission management in Active Directory and Entra ID, workstation deployment, and hardware, software and network troubleshooting, ' +
         'backed by a Data Technician education and the Cisco Networking Academy CCNA courses 1–4.',
       da:
         'Jeg arbejder struktureret og ITIL-baseret med incidenthåndtering, dokumentation og vidensdeling. ' +
-        'Jeg har praktisk erfaring med bruger- og rettighedsstyring i Active Directory og Entra ID, klargøring af arbejdsstationer samt fejlsøgning af hardware, software og netværk, ' +
+        'Jeg har praktisk erfaring med support af Microsoft 365, sagsbehandling i ServiceNow, bruger- og rettighedsstyring i Active Directory og Entra ID, klargøring af arbejdsstationer samt fejlsøgning af hardware, software og netværk, ' +
         'understøttet af en datatekniker-uddannelse og Cisco Networking Academy CCNA-kurserne 1–4.'
     },
     technicalSkills: [
       {
         label: { en: 'Support & ITSM', da: 'Support & ITSM' },
-        items: ['ITIL', 'Incident management', 'ITSM ticketing', 'Knowledge base articles', 'Escalation']
+        items: ['ITIL', 'Incident management', 'ServiceNow', 'ITSM ticketing', 'Knowledge base articles', 'Escalation']
       },
       {
         label: { en: 'Microsoft', da: 'Microsoft' },
-        items: ['Windows', 'Windows Server', 'Active Directory', 'Entra ID']
+        items: ['Microsoft 365', 'Windows', 'Windows Server', 'Active Directory', 'Entra ID']
       },
       {
         label: { en: 'Hardware & network', da: 'Hardware & netværk' },
